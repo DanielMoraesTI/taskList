@@ -66,7 +66,7 @@ main {
     gap: 10px;
     }
 
-#newTask, #categorySelect, #searchTask {
+#newTask, #categorySelect, #subjectSelect, #searchTask {
     border-radius: 5px;
 }
 
@@ -77,6 +77,11 @@ main {
     cursor: pointer;
     border-radius: 5px;
     padding: 5px 10px;
+}
+
+#btnClearCompleted {
+    color: white;
+    background-color: red;
 }
 
 #btnNew:hover, button:hover {

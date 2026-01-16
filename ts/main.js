@@ -5,13 +5,15 @@ const newTask = document.getElementById("newTask");
 const btnNew = document.getElementById("btnNew");
 const btnSort = document.getElementById("btnSort");
 const categorySelect = document.getElementById("categorySelect");
+const subjectSelect = document.getElementById("subjectSelect");
 const btnClearCompleted = document.getElementById("btnClearCompleted");
 const searchTask = document.getElementById("searchTask");
 class TaskClass {
-    constructor(id, title, category) {
+    constructor(id, title, category, subject) {
         this.id = id;
         this.title = title;
         this.category = category;
+        this.subject = subject;
         this.completed = false;
     }
 }
@@ -19,6 +21,7 @@ let listTasks = [];
 btnNew.addEventListener("click", () => {
     const taskText = newTask.value.trim();
     const categoryValue = categorySelect.value;
+    const subjectValue = subjectSelect.value;
     if (taskText === "") {
         exibir("ERROR: Digite uma tarefa antes de adicionar!");
         return;
@@ -29,7 +32,7 @@ btnNew.addEventListener("click", () => {
         return;
     }
     exibir("");
-    const task = new TaskClass(Date.now(), taskText, categoryValue);
+    const task = new TaskClass(Date.now(), taskText, categoryValue, subjectValue);
     listTasks.push(task);
     newTask.value = "";
     renderTasks();
@@ -49,16 +52,26 @@ function renderTasks(tasks = listTasks) {
     list.innerHTML = "";
     tasks.forEach(task => {
         const li = document.createElement("li");
-        const badge = document.createElement("small");
-        badge.textContent = `[${task.category}] `;
-        badge.style.marginRight = "8px";
-        badge.style.fontWeight = "bold";
+        const badgeCategory = document.createElement("small");
+        badgeCategory.textContent = `[${task.category}] `;
+        badgeCategory.style.marginRight = "8px";
+        badgeCategory.style.fontWeight = "bold";
         const cores = {
-            'Pessoal': '#3498db',
-            'Trabalho': '#e67e22',
-            'Estudo': '#2ecc71'
+            'Audiência': '#3498db',
+            'Atendimento': '#e67e22',
+            'Análise': '#2ecc71'
         };
-        badge.style.color = cores[task.category];
+        badgeCategory.style.color = cores[task.category];
+        const badgeSubject = document.createElement("small");
+        badgeSubject.textContent = `[${task.subject}] `;
+        badgeSubject.style.marginRight = "8px";
+        badgeSubject.style.fontWeight = "bold";
+        const coresSubject = {
+            'Civil': '#3498db',
+            'Trabalhista': '#e67e22',
+            'Penal': '#2ecc71'
+        };
+        badgeSubject.style.color = coresSubject[task.subject];
         const span = document.createElement("span");
         span.textContent = `${task.title}`;
         if (task.completed) {
@@ -76,7 +89,7 @@ function renderTasks(tasks = listTasks) {
             }
         }
         const btnToggle = document.createElement("button");
-        btnToggle.textContent = task.completed ? "Concluída" : "Pendente";
+        btnToggle.textContent = task.completed ? "Reavaliar" : "Concluída";
         btnToggle.style.marginLeft = "10px";
         btnToggle.addEventListener("click", () => toggleTask(task.id));
         const btnEdit = document.createElement("button");
@@ -88,7 +101,8 @@ function renderTasks(tasks = listTasks) {
         btnRemove.style.marginLeft = "10px";
         btnRemove.style.color = "red";
         btnRemove.addEventListener("click", () => removeTask(task.id));
-        li.appendChild(badge);
+        li.appendChild(badgeCategory);
+        li.appendChild(badgeSubject);
         li.appendChild(span);
         li.appendChild(btnToggle);
         li.appendChild(btnEdit);
