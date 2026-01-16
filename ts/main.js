@@ -1,0 +1,147 @@
+const erro = document.getElementById("error");
+const list = document.getElementById("taskList");
+const mostrar = document.getElementById("pendencia");
+const newTask = document.getElementById("newTask");
+const btnNew = document.getElementById("btnNew");
+const btnSort = document.getElementById("btnSort");
+const categorySelect = document.getElementById("categorySelect");
+const btnClearCompleted = document.getElementById("btnClearCompleted");
+const searchTask = document.getElementById("searchTask");
+class TaskClass {
+    constructor(id, title, category) {
+        this.id = id;
+        this.title = title;
+        this.category = category;
+        this.completed = false;
+    }
+}
+let listTasks = [];
+btnNew.addEventListener("click", () => {
+    const taskText = newTask.value.trim();
+    const categoryValue = categorySelect.value;
+    if (taskText === "") {
+        exibir("ERROR: Digite uma tarefa antes de adicionar!");
+        return;
+    }
+    if (taskText.length <= 3) {
+        exibir("A tarefa para ser adicionada a lista deve conter mais de 3 dígitos!");
+        newTask.value = "";
+        return;
+    }
+    exibir("");
+    const task = new TaskClass(Date.now(), taskText, categoryValue);
+    listTasks.push(task);
+    newTask.value = "";
+    renderTasks();
+});
+btnSort.addEventListener("click", () => {
+    listTasks.sort((a, b) => {
+        return a.title.localeCompare(b.title, 'pt-PT');
+    });
+    renderTasks();
+});
+searchTask.addEventListener("input", () => {
+    const termoPesquisa = searchTask.value.toLowerCase().trim();
+    const tarefasFiltradas = listTasks.filter(task => task.title.toLowerCase().includes(termoPesquisa));
+    renderTasks(tarefasFiltradas);
+});
+function renderTasks(tasks = listTasks) {
+    list.innerHTML = "";
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+        const badge = document.createElement("small");
+        badge.textContent = `[${task.category}] `;
+        badge.style.marginRight = "8px";
+        badge.style.fontWeight = "bold";
+        const cores = {
+            'Pessoal': '#3498db',
+            'Trabalho': '#e67e22',
+            'Estudo': '#2ecc71'
+        };
+        badge.style.color = cores[task.category];
+        const span = document.createElement("span");
+        span.textContent = `${task.title}`;
+        if (task.completed) {
+            span.style.textDecoration = "line-through";
+            if (task.concludedAt) {
+                const data = task.concludedAt;
+                const dia = String(data.getDate()).padStart(2, '0');
+                const mes = String(data.getMonth() + 1).padStart(2, '0');
+                const horas = String(data.getHours()).padStart(2, '0');
+                const minutos = String(data.getMinutes()).padStart(2, '0');
+                const dataFormatada = ` (Concluída em: ${dia}/${mes} ${horas}:${minutos})`;
+                span.textContent += dataFormatada;
+                span.style.color = "gray";
+                span.style.fontSize = "0.8em";
+            }
+        }
+        const btnToggle = document.createElement("button");
+        btnToggle.textContent = task.completed ? "Concluída" : "Pendente";
+        btnToggle.style.marginLeft = "10px";
+        btnToggle.addEventListener("click", () => toggleTask(task.id));
+        const btnEdit = document.createElement("button");
+        btnEdit.textContent = "Editar";
+        btnEdit.style.marginLeft = "10px";
+        btnEdit.addEventListener("click", () => editTask(task.id));
+        const btnRemove = document.createElement("button");
+        btnRemove.textContent = "Remover";
+        btnRemove.style.marginLeft = "10px";
+        btnRemove.style.color = "red";
+        btnRemove.addEventListener("click", () => removeTask(task.id));
+        li.appendChild(badge);
+        li.appendChild(span);
+        li.appendChild(btnToggle);
+        li.appendChild(btnEdit);
+        li.appendChild(btnRemove);
+        list.appendChild(li);
+    });
+    atualizarPendencias();
+}
+function editTask(id) {
+    const task = listTasks.find(t => t.id === id);
+    if (task) {
+        const novoTitulo = prompt("Edite o novo nome da tarefa:", task.title);
+        if (novoTitulo !== null) {
+            const textoLimpo = novoTitulo.trim();
+            if (textoLimpo.length > 3) {
+                task.title = textoLimpo;
+                renderTasks();
+            }
+            else {
+                alert("O novo título deve ter mais de 3 caracteres!");
+            }
+        }
+    }
+}
+function removeTask(id) {
+    listTasks = listTasks.filter(task => task.id !== id);
+    renderTasks();
+}
+function toggleTask(id) {
+    const task = listTasks.find(task => task.id === id);
+    if (task) {
+        task.completed = !task.completed;
+        task.concludedAt = task.completed ? new Date() : undefined;
+        renderTasks();
+    }
+}
+btnClearCompleted.addEventListener("click", () => {
+    const temConcluidas = listTasks.some(t => t.completed);
+    if (!temConcluidas) {
+        alert("Não existem tarefas concluídas para remover!");
+        return;
+    }
+    if (confirm("Tem certeza que deseja remover todas as tarefas concluídas?")) {
+        listTasks = listTasks.filter(task => !task.completed);
+        renderTasks();
+    }
+});
+function atualizarPendencias() {
+    const pendentes = listTasks.filter(t => !t.completed).length;
+    mostrar.innerHTML = pendentes === 0
+        ? "Você não tem tarefas pendentes!"
+        : `Você tem ${pendentes} tarefa(s) pendente(s)!`;
+}
+function exibir(mensagem) {
+    erro.innerHTML = mensagem;
+}

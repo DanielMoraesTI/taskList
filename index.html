@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="ts/main.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Lista de Tarefas</h1>
+    </header>
+    <main>
+        <section id="problem">
+            <h2>Controle de Tarefas</h2>
+            <div id="error"></div>
+            <div id="inputNew">
+                <label>Digite a Tarefa:</label>
+                <input id="newTask" type="text" placeholder="Qual sua nova tarefa?">
+                <select id="categorySelect">
+                    <option value="Pessoal">Pessoal 🏠</option>
+                    <option value="Trabalho">Trabalho 💼</option>
+                    <option value="Estudo">Estudo 📚</option>
+                </select>
+            </div>
+            <section id="btnGroup">
+                <button id="btnNew">Nova Tarefa</button>
+                <button id="btnSort">Ordenar A-Z</button>
+                <button id="btnClearCompleted" style="color: white; background-color: red;">Limpar Concluídas</button>
+            </section>
+            <div id="search">
+                <label>Pesquisar Tarefa:</label>
+                <input id="searchTask" type="text" placeholder="Pesquisar tarefa...">
+                <img src="assets/icons/search-svgrepo-com (1).svg">
+            </div>
+
+            <ul id="taskList"></ul>            
+        </section>
+    </main>
+    <footer>
+        <p>© 2025 | Projeto realizado por Daniel Moraes - Curso Frontend, Programa UPskill, Faculdade de Ciências da Universidade de Lisboa</p>
+    </footer>    
+</body>
+</html>
